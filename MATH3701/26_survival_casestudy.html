@@ -540,14 +540,11 @@ Figure&nbsp;26.2: Log-cumulative hazard plots. Approximately parallel lines supp
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>M2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> nephrectomy,       <span class="at">data =</span> h, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>M3 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> nephrectomy, <span class="at">data =</span> h, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: age effect</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Age (M1 vs M0):"</span>, <span class="sc">-</span><span class="dv">2</span><span class="sc">*</span>(M0<span class="sc">$</span>loglik[<span class="dv">2</span>] <span class="sc">-</span> M1<span class="sc">$</span>loglik[<span class="dv">2</span>]),</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"df=2, p ="</span>, <span class="fu">pchisq</span>(<span class="sc">-</span><span class="dv">2</span><span class="sc">*</span>(M0<span class="sc">$</span>loglik[<span class="dv">2</span>] <span class="sc">-</span> M1<span class="sc">$</span>loglik[<span class="dv">2</span>]), <span class="dv">2</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: nephrectomy conditional on age</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Nephrectomy | age (M3 vs M1):"</span>,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span><span class="dv">2</span><span class="sc">*</span>(M1<span class="sc">$</span>loglik[<span class="dv">2</span>] <span class="sc">-</span> M3<span class="sc">$</span>loglik[<span class="dv">2</span>]),</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"df=1, p ="</span>, <span class="fu">pchisq</span>(<span class="sc">-</span><span class="dv">2</span><span class="sc">*</span>(M1<span class="sc">$</span>loglik[<span class="dv">2</span>] <span class="sc">-</span> M3<span class="sc">$</span>loglik[<span class="dv">2</span>]), <span class="dv">1</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: age effect (df = 2)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M1, M0)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: nephrectomy conditional on age (df = 1)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M3, M1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <table class="caption-top table">
