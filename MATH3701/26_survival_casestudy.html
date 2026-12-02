@@ -398,7 +398,7 @@ window.Quarto = {
   <li><a href="#dataset-hypernephroma" id="toc-dataset-hypernephroma" class="nav-link active" data-scroll-target="#dataset-hypernephroma"><span class="header-section-number">26.1</span> Dataset: Hypernephroma</a></li>
   <li><a href="#step-1-exploratory-analysis" id="toc-step-1-exploratory-analysis" class="nav-link" data-scroll-target="#step-1-exploratory-analysis"><span class="header-section-number">26.2</span> Step 1: Exploratory analysis</a></li>
   <li><a href="#step-2-graphical-ph-checks" id="toc-step-2-graphical-ph-checks" class="nav-link" data-scroll-target="#step-2-graphical-ph-checks"><span class="header-section-number">26.3</span> Step 2: Graphical PH checks</a></li>
-  <li><a href="#step-3-fit-the-cox-model" id="toc-step-3-fit-the-cox-model" class="nav-link" data-scroll-target="#step-3-fit-the-cox-model"><span class="header-section-number">26.4</span> Step 3: Fit the Cox model</a></li>
+  <li><a href="#step-3-fit-the-cox-model-and-select-explanatory-variables" id="toc-step-3-fit-the-cox-model-and-select-explanatory-variables" class="nav-link" data-scroll-target="#step-3-fit-the-cox-model-and-select-explanatory-variables"><span class="header-section-number">26.4</span> Step 3: Fit the Cox model and select explanatory variables</a></li>
   <li><a href="#step-4-interpret-the-final-model" id="toc-step-4-interpret-the-final-model" class="nav-link" data-scroll-target="#step-4-interpret-the-final-model"><span class="header-section-number">26.5</span> Step 4: Interpret the final model</a></li>
   <li><a href="#step-5-diagnostics" id="toc-step-5-diagnostics" class="nav-link" data-scroll-target="#step-5-diagnostics"><span class="header-section-number">26.6</span> Step 5: Diagnostics</a></li>
   <li><a href="#step-6-comparison-with-parametric-model" id="toc-step-6-comparison-with-parametric-model" class="nav-link" data-scroll-target="#step-6-comparison-with-parametric-model"><span class="header-section-number">26.7</span> Step 6: Comparison with parametric model</a></li>
@@ -488,7 +488,7 @@ Figure&nbsp;26.1: Kaplan–Meier estimates by age group (left) and nephrectomy s
 </figcaption>
 </figure>
 </div>
-<p><strong>Observations:</strong> - Age group <span class="math inline">\(&gt;70\)</span> has clearly worse survival. - Patients who had nephrectomy appear to survive longer on average.</p>
+<p><strong>Observations:</strong> - Age group <span class="math inline">\(&gt;70\)</span> appears to have worse survival (but only 5 patients are in this group, so we need a formal test). - Patients who had nephrectomy appear to survive longer on average.</p>
 </section>
 <section id="step-2-graphical-ph-checks" class="level2" data-number="26.3">
 <h2 data-number="26.3" class="anchored" data-anchor-id="step-2-graphical-ph-checks"><span class="header-section-number">26.3</span> Step 2: Graphical PH checks</h2>
@@ -529,9 +529,9 @@ Figure&nbsp;26.2: Log-cumulative hazard plots. Approximately parallel lines supp
 </div>
 <p>Both plots show approximately parallel lines, supporting the PH assumption for both age group and nephrectomy.</p>
 </section>
-<section id="step-3-fit-the-cox-model" class="level2" data-number="26.4">
-<h2 data-number="26.4" class="anchored" data-anchor-id="step-3-fit-the-cox-model"><span class="header-section-number">26.4</span> Step 3: Fit the Cox model</h2>
-<p>We fit a series of nested Cox models and select the best using the LRT.</p>
+<section id="step-3-fit-the-cox-model-and-select-explanatory-variables" class="level2" data-number="26.4">
+<h2 data-number="26.4" class="anchored" data-anchor-id="step-3-fit-the-cox-model-and-select-explanatory-variables"><span class="header-section-number">26.4</span> Step 3: Fit the Cox model and select explanatory variables</h2>
+<p>We fit the four nested Cox models that can be built from age and nephrectomy, and compare them using the likelihood ratio test (change in deviance).</p>
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -540,11 +540,17 @@ Figure&nbsp;26.2: Log-cumulative hazard plots. Approximately parallel lines supp
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>M2 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> nephrectomy,       <span class="at">data =</span> h, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>M3 <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> nephrectomy, <span class="at">data =</span> h, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: age effect (df = 2)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Does age help? (df = 2)</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M1, M0)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LRT: nephrectomy conditional on age (df = 1)</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M3, M1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Does nephrectomy help? (df = 1)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M2, M0)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Does age add anything to nephrectomy? (df = 2)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M3, M2)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Does nephrectomy add anything to age? (df = 1)</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(M3, M1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <table class="caption-top table">
@@ -553,8 +559,6 @@ Figure&nbsp;26.2: Log-cumulative hazard plots. Approximately parallel lines supp
 <th>Model</th>
 <th>Parameters</th>
 <th><span class="math inline">\(-2\hat\ell\)</span></th>
-<th>LRT vs previous</th>
-<th><span class="math inline">\(p\)</span>-value</th>
 </tr>
 </thead>
 <tbody>
@@ -562,45 +566,82 @@ Figure&nbsp;26.2: Log-cumulative hazard plots. Approximately parallel lines supp
 <td><span class="math inline">\(M_0\)</span>: null</td>
 <td>0</td>
 <td>177.67</td>
-<td>—</td>
-<td>—</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(M_1\)</span>: age</td>
 <td>2</td>
 <td>172.17</td>
-<td>5.50 (df = 2)</td>
-<td>0.064</td>
 </tr>
 <tr class="odd">
+<td><span class="math inline">\(M_2\)</span>: nephrectomy</td>
+<td>1</td>
+<td>170.25</td>
+</tr>
+<tr class="even">
 <td><span class="math inline">\(M_3\)</span>: age + nephrectomy</td>
 <td>3</td>
 <td>165.51</td>
-<td>6.66 (df = 1)</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Comparison</th>
+<th>LRT statistic</th>
+<th>df</th>
+<th><span class="math inline">\(p\)</span>-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(M_0 \to M_1\)</span> (add age)</td>
+<td>5.49</td>
+<td>2</td>
+<td>0.064</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(M_0 \to M_2\)</span> (add nephrectomy)</td>
+<td>7.42</td>
+<td>1</td>
+<td>0.006</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(M_2 \to M_3\)</span> (add age to nephrectomy)</td>
+<td>4.74</td>
+<td>2</td>
+<td>0.094</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(M_1 \to M_3\)</span> (add nephrectomy to age)</td>
+<td>6.66</td>
+<td>1</td>
 <td>0.010</td>
 </tr>
 </tbody>
 </table>
-<p>Nephrectomy is significant after adjusting for age (<span class="math inline">\(p=0.010\)</span>); age on its own is only marginal at the 5% level (<span class="math inline">\(p=0.064\)</span>), though it is retained as an established prognostic factor and, as seen below, the oldest age group specifically does show a clearly elevated hazard. We adopt <span class="math inline">\(M_3\)</span> as the final model.</p>
+<p>Reading the comparisons in turn:</p>
+<ul>
+<li>Adding age to the null model is only marginal (<span class="math inline">\(p = 0.064\)</span>).</li>
+<li>Adding nephrectomy on its own to the null model is significant (<span class="math inline">\(p = 0.006\)</span>).</li>
+<li>Once nephrectomy is in the model, adding age is <strong>not</strong> significant at the 5% level (<span class="math inline">\(p = 0.094\)</span>).</li>
+<li>Nephrectomy is also significant when added to age (<span class="math inline">\(p = 0.010\)</span>), so it cannot be dropped whichever route we take.</li>
+</ul>
+<p>We therefore retain <span class="math inline">\(M_2\)</span> (nephrectomy only) as the best model. The <span class="math inline">\(p\)</span>-value of 0.094 is not far from 0.05, and with only 36 patients (and 5 in the oldest age group) this means that there is no convincing evidence that age adds anything once nephrectomy is accounted for, not that age has no effect.</p>
 </section>
 <section id="step-4-interpret-the-final-model" class="level2" data-number="26.5">
 <h2 data-number="26.5" class="anchored" data-anchor-id="step-4-interpret-the-final-model"><span class="header-section-number">26.5</span> Step 4: Interpret the final model</h2>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>               exp(coef) exp(-coef)  lower .95  upper .95
-age60-70       1.0126102  0.9875468 0.44058221  2.3273282
-age&gt;70         3.8250311  0.2614358 1.19928960 12.1996083
-nephrectomyyes 0.2437888  4.1019116 0.08880618  0.6692436</code></pre>
+<pre><code>               exp(coef) exp(-coef)  lower .95 upper .95
+nephrectomyyes 0.2277046   4.391655 0.08418186 0.6159211</code></pre>
 </div>
 </div>
-<p>Key results from the final model:</p>
+<p>Key result from the final model <span class="math inline">\(M_2\)</span>:</p>
 <ul>
-<li><strong>Age 60–70 vs <span class="math inline">\(&lt;60\)</span></strong>: <span class="math inline">\(\hat\psi \approx 1.01\)</span> (95% CI: <span class="math inline">\([0.44,
-2.33]\)</span>), not significantly different.</li>
-<li><strong>Age <span class="math inline">\(&gt;70\)</span> vs <span class="math inline">\(&lt;60\)</span></strong>: <span class="math inline">\(\hat\psi \approx 3.83\)</span> (95% CI: <span class="math inline">\([1.20,
-12.20]\)</span>): patients over 70 have nearly 4 times the hazard.</li>
-<li><strong>Nephrectomy (yes vs no)</strong>: <span class="math inline">\(\hat\psi \approx 0.24\)</span> (95% CI: <span class="math inline">\([0.09, 0.67]\)</span>): nephrectomy reduces hazard by about 76%.</li>
+<li><strong>Nephrectomy (yes vs no)</strong>: <span class="math inline">\(\hat\psi \approx 0.23\)</span> (95% CI: <span class="math inline">\([0.08, 0.62]\)</span>): nephrectomy reduces the hazard by about 77%.</li>
 </ul>
+<p>Age does not appear in the final model. In the larger model <span class="math inline">\(M_3\)</span> the oldest group did have an elevated hazard relative to the youngest (<span class="math inline">\(\hat\psi \approx 3.8\)</span>, 95% CI <span class="math inline">\([1.2, 12.2]\)</span>), but with only 5 patients in that group the estimate is very imprecise, and the overall test for age is not significant once nephrectomy is included (<span class="math inline">\(p = 0.094\)</span>).</p>
 </section>
 <section id="step-5-diagnostics" class="level2" data-number="26.6">
 <h2 data-number="26.6" class="anchored" data-anchor-id="step-5-diagnostics"><span class="header-section-number">26.6</span> Step 5: Diagnostics</h2>
@@ -608,35 +649,40 @@ nephrectomyyes 0.2437888  4.1019116 0.08880618  0.6692436</code></pre>
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Schoenfeld residual test</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ph_test <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(M3)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ph_test <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(M2)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ph_test)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ph_test)</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Deviance residuals</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>dev_res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(M3, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>dev_res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(M2, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">seq_along</span>(dev_res), dev_res, <span class="at">type =</span> <span class="st">"h"</span>,</span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Patient index"</span>, <span class="at">ylab =</span> <span class="st">"Deviance residual"</span>)</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>), <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"red"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The <code>cox.zph()</code> test should show no significant time trends for age or nephrectomy, confirming the PH assumption. Most deviance residuals should lie within <span class="math inline">\(\pm 2\)</span>.</p>
+<p>The <code>cox.zph()</code> test does not reject the PH assumption for nephrectomy (<span class="math inline">\(p = 0.076\)</span>), although the evidence is borderline, so the single hazard ratio should be interpreted with some caution. No deviance residuals are isolated far from the rest (all <span class="math inline">\(|d_i| \le 2.5\)</span>); they need not be normally distributed.</p>
 </section>
 <section id="step-6-comparison-with-parametric-model" class="level2" data-number="26.7">
 <h2 data-number="26.7" class="anchored" data-anchor-id="step-6-comparison-with-parametric-model"><span class="header-section-number">26.7</span> Step 6: Comparison with parametric model</h2>
-<p>As a sensitivity analysis, we compare with a Weibull PH model.</p>
+<p>As a sensitivity analysis, we compare with a Weibull PH model containing the same explanatory variable (nephrectomy). The exponential model is the special case of the Weibull with shape <span class="math inline">\(\gamma = 1\)</span>, so the two can be compared with a likelihood ratio test.</p>
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Weibull model (requires survreg with AFT -&gt; PH conversion)</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>wei_fit <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> nephrectomy,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>wei_fit <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> nephrectomy,</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">data =</span> h, <span class="at">dist =</span> <span class="st">"weibull"</span>)</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(wei_fit)</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>gamma_hat  <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> wei_fit<span class="sc">$</span>scale</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>beta_ph    <span class="ot">&lt;-</span> <span class="sc">-</span>gamma_hat <span class="sc">*</span> <span class="fu">coef</span>(wei_fit)[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(beta_ph)   <span class="co"># hazard ratios</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(beta_ph)   <span class="co"># hazard ratio</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Is the Weibull shape needed? Compare with the exponential model</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>exp_fit <span class="ot">&lt;-</span> <span class="fu">survreg</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> nephrectomy,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                   <span class="at">data =</span> h, <span class="at">dist =</span> <span class="st">"exponential"</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">logLik</span>(exp_fit) <span class="sc">-</span> (<span class="sc">-</span><span class="dv">2</span> <span class="sc">*</span> <span class="fu">logLik</span>(wei_fit))   <span class="co"># change in deviance, df = 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The Weibull model provides additional shape information (<span class="math inline">\(\hat\gamma\)</span>) and should yield similar hazard ratio estimates to the Cox model if the Weibull fit is reasonable.</p>
+<p>The Weibull model gives <span class="math inline">\(\hat\gamma \approx 1.29\)</span> and a hazard ratio for nephrectomy of about <span class="math inline">\(0.16\)</span>, in the same direction as but more extreme than the Cox estimate (<span class="math inline">\(0.23\)</span>). The exponential model gives <span class="math inline">\(0.25\)</span>, close to the Cox estimate. The change in deviance between the exponential and the Weibull is <span class="math inline">\(2.81\)</span> (<span class="math inline">\(p = 0.094\)</span> on 1 df), so the exponential is not rejected at the 5% level. The conclusion that nephrectomy is strongly protective is the same under all three models.</p>
 </section>
 <section id="summary" class="level2" data-number="26.8">
 <h2 data-number="26.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">26.8</span> Summary</h2>
@@ -644,12 +690,12 @@ nephrectomyyes 0.2437888  4.1019116 0.08880618  0.6692436</code></pre>
 <ol type="1">
 <li><strong>Exploratory analysis</strong>: KM curves by group reveal patterns.</li>
 <li><strong>PH assumption check</strong>: log-cumulative hazard plots support PH.</li>
-<li><strong>Model selection</strong>: LRT identifies which explanatory variables to include.</li>
+<li><strong>Model selection</strong>: LRT comparisons of the nested models show that nephrectomy alone is significant, while age adds nothing significant once nephrectomy is included, so we retain <span class="math inline">\(M_2\)</span>.</li>
 <li><strong>Interpretation</strong>: hazard ratios quantify the effects of explanatory variables.</li>
 <li><strong>Diagnostics</strong>: Schoenfeld residuals and deviance residuals confirm model adequacy.</li>
 <li><strong>Sensitivity analysis</strong>: comparison with parametric model confirms robustness.</li>
 </ol>
-<p>The finding that nephrectomy substantially reduces hazard (by ~76%) is clinically meaningful and consistent with established medical knowledge. The strong age effect (<span class="math inline">\(&gt;70\)</span> group) highlights that patient age is an important prognostic factor in kidney cancer.</p>
+<p>The finding that nephrectomy substantially reduces hazard (by ~77%) is clinically meaningful and consistent with established medical knowledge. Age shows some suggestion of an effect in the oldest group, but with only 36 patients the data do not provide convincing evidence for it once nephrectomy is accounted for.</p>
 </section>
 <section id="exercises" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>

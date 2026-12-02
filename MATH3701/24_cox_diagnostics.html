@@ -590,7 +590,8 @@ Figure&nbsp;24.3: Martingale residuals from the null model plotted against age f
 <p>Deviance residuals are a transformation of the martingale residuals designed to be more symmetric around zero for a well-fitting model: <span class="math display">\[
 d_i = \text{sign}(M_i)\sqrt{-2\bigl(M_i + \delta_i\log(\delta_i - M_i)\bigr)}.
 \]</span></p>
-<p>Large absolute deviance residuals (say, <span class="math inline">\(|d_i| &gt; 3\)</span>) may indicate influential observations or outliers.</p>
+<p>Unlike the residuals of a normal linear model, Cox deviance residuals are <strong>not</strong> expected to be normally distributed: they are only approximately symmetric, and with heavy censoring their distribution can remain skewed or lumpy. They should therefore be used descriptively, not compared with normal quantiles. Look for isolated observations lying well away from the bulk of the residuals (values beyond about <span class="math inline">\(\pm 2\)</span> or <span class="math inline">\(\pm 3\)</span> are a rough guide to where to look, not a formal cut-off), and for any systematic pattern against the linear predictor or an explanatory variable.</p>
+<p>Deviance residuals indicate observations that are poorly fitted by the model (outliers), which is not the same as being <em>influential</em>. To assess how much each observation affects the estimated coefficients, use the <strong>dfbeta</strong> residuals, <code>residuals(fit, type = "dfbeta")</code>, which approximate the change in each <span class="math inline">\(\hat\beta_k\)</span> when observation <span class="math inline">\(i\)</span> is removed.</p>
 <div class="cell">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -606,7 +607,7 @@ d_i = \text{sign}(M_i)\sqrt{-2\bigl(M_i + \delta_i\log(\delta_i - M_i)\bigr)}.
 <img src="24_cox_diagnostics_files/figure-html/fig-devresid-1.png" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-devresid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;24.4: Deviance residuals against the linear predictor for the nephrectomy model. Dashed lines mark <span class="math inline">\(\pm 2\)</span>.
+Figure&nbsp;24.4: Deviance residuals against the linear predictor for the age + nephrectomy model. Dashed lines mark <span class="math inline">\(\pm 2\)</span>.
 </figcaption>
 </figure>
 </div>
@@ -620,14 +621,14 @@ Figure&nbsp;24.4: Deviance residuals against the linear predictor for the nephre
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit final model (data `h` loaded above)</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fit_final <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> nephrectomy,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit the age + nephrectomy model (data `h` loaded above)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fit_agenephr <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> nephrectomy,</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">data =</span> h, <span class="at">ties =</span> <span class="st">"breslow"</span>)</span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. PH test (3 panels: one per explanatory variable)</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ph_test <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(fit_final)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ph_test <span class="ot">&lt;-</span> <span class="fu">cox.zph</span>(fit_agenephr)</span>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ph_test)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
@@ -641,12 +642,12 @@ GLOBAL       6.95  3 0.073</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ph_test)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Martingale residuals (all explanatory variables are categorical here)</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>mart <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_final, <span class="at">type =</span> <span class="st">"martingale"</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">predict</span>(fit_final), mart,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>mart <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_agenephr, <span class="at">type =</span> <span class="st">"martingale"</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">predict</span>(fit_agenephr), mart,</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Fitted log-hazard"</span>, <span class="at">ylab =</span> <span class="st">"Martingale residual"</span>)</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Deviance residuals</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>dev <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_final, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>dev <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_agenephr, <span class="at">type =</span> <span class="st">"deviance"</span>)</span>
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">seq_along</span>(dev), dev, <span class="at">type =</span> <span class="st">"h"</span>,</span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"Observation index"</span>, <span class="at">ylab =</span> <span class="st">"Deviance residual"</span>)</span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>), <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -658,7 +659,7 @@ GLOBAL       6.95  3 0.073</code></pre>
 <img src="24_cox_diagnostics_files/figure-html/fig-full-diagnostics-1.png" class="img-fluid figure-img" width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-full-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;24.5: Complete diagnostics for the final nephrectomy model: Schoenfeld residuals (top row), martingale residuals against the fitted log-hazard (bottom left) and deviance residuals by observation index (bottom middle).
+Figure&nbsp;24.5: Complete diagnostics for the age + nephrectomy model: Schoenfeld residuals (top row), martingale residuals against the fitted log-hazard (bottom left) and deviance residuals by observation index (bottom middle).
 </figcaption>
 </figure>
 </div>
